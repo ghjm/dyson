@@ -239,7 +239,7 @@ func (ps *ProductionStep) StringWithOpts(opts ...StringOption) string {
 		rr = fmt.Sprintf(" (%s%s)", strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.3f", rate), "0"), "."), suffix)
 	}
 
-	sb.WriteString(fmt.Sprintf("%s%s: ", ps.Target, rr))
+	fmt.Fprintf(&sb, "%s%s: ", ps.Target, rr)
 
 	if ps.Process == nil {
 		sb.WriteString("<unknown>")
@@ -248,7 +248,7 @@ func (ps *ProductionStep) StringWithOpts(opts ...StringOption) string {
 		if len(reqs) > 0 {
 			sb.WriteString(strings.Join(reqs, ", "))
 		} else {
-			sb.WriteString(fmt.Sprintf("<produced by %s>", strings.Join(ps.Process.Facility, " or ")))
+			fmt.Fprintf(&sb, "<produced by %s>", strings.Join(ps.Process.Facility, " or "))
 		}
 	}
 	return sb.String()
@@ -269,7 +269,7 @@ func (pc *ProductionChain) MermaidGraph() string {
 		// Declare target node
 		targetEncoded := strings.ToLower(strings.ReplaceAll(step.Target, " ", "_"))
 		if !nodesDeclared[targetEncoded] {
-			sb.WriteString(fmt.Sprintf("    %s[\"%s\"]\n", targetEncoded, step.Target))
+			fmt.Fprintf(&sb, "    %s[\"%s\"]\n", targetEncoded, step.Target)
 			nodesDeclared[targetEncoded] = true
 		}
 
@@ -277,7 +277,7 @@ func (pc *ProductionChain) MermaidGraph() string {
 		for input := range step.Process.Consumes {
 			inputEncoded := strings.ToLower(strings.ReplaceAll(input, " ", "_"))
 			if !nodesDeclared[inputEncoded] {
-				sb.WriteString(fmt.Sprintf("    %s[\"%s\"]\n", inputEncoded, input))
+				fmt.Fprintf(&sb, "    %s[\"%s\"]\n", inputEncoded, input)
 				nodesDeclared[inputEncoded] = true
 			}
 		}
@@ -294,7 +294,7 @@ func (pc *ProductionChain) MermaidGraph() string {
 		// Add arrows from inputs to target
 		for input := range step.Process.Consumes {
 			inputEncoded := strings.ToLower(strings.ReplaceAll(input, " ", "_"))
-			sb.WriteString(fmt.Sprintf("    %s --> %s\n", inputEncoded, targetEncoded))
+			fmt.Fprintf(&sb, "    %s --> %s\n", inputEncoded, targetEncoded)
 		}
 	}
 
